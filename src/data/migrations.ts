@@ -5,6 +5,7 @@ export interface MigrationDefinition {
 
 export const MIGRATIONS = [
   { version: 1, name: "initial-storage-schema" },
+  { version: 2, name: "derive-billing-date-anchors" },
 ] as const satisfies readonly MigrationDefinition[];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.at(-1)?.version ?? 0;

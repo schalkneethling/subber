@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from "idb";
 
+import { billingAnchorFor } from "./billing-date.js";
 import { CURRENT_SCHEMA_VERSION, migrationsBetween } from "./migrations.js";
 import type { EventRateEnrichment, Settings, Subscription, SubscriptionEvent } from "./models.js";
 import type {
@@ -314,11 +315,46 @@ function applyMigrations(
         database.createObjectStore("settings");
         break;
       }
+      case 2: {
+        migrateBillingAnchors(transaction);
+        break;
+      }
       default:
         transaction.abort();
         throw new Error(`IndexedDB migration ${migration.version} is not implemented`);
     }
   }
+}
+
+function migrateBillingAnchors(transaction: UpgradeTransaction): void {
+  const subscriptions = transaction.objectStore("subscriptions");
+  void subscriptions
+    .openCursor()
+    .then(async function updateNext(cursor): Promise<void> {
+      if (!cursor) return;
+      const subscription = cursor.value;
+      if (
+        subscription.nextBillingDate &&
+        subscription.billingAnchorDay === undefined &&
+        subscription.billingAnchorIsMonthEnd === undefined
+      ) {
+        const anchor = billingAnchorFor(subscription.nextBillingDate, subscription.cadence);
+        if (anchor.billingAnchorDay !== undefined) {
+          await cursor.update({ ...subscription, ...anchor });
+        }
+      }
+      await updateNext(await cursor.continue());
+    })
+    .catch(() => transaction.abort());
+
+  const settings = transaction.objectStore("settings");
+  void settings
+    .get(SETTINGS_KEY)
+    .then(async (value) => {
+      if (value)
+        await settings.put({ ...value, schemaVersion: CURRENT_SCHEMA_VERSION }, SETTINGS_KEY);
+    })
+    .catch(() => transaction.abort());
 }
 
 function compareSubscriptions(collection: SubscriptionCollection) {
