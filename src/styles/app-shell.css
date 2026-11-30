@@ -2,7 +2,7 @@
 @layer components {
   .skip-link {
     position: fixed;
-    z-index: 1;
+    z-index: 2;
     inset-block-start: var(--space-4);
     inset-inline-start: var(--space-4);
     min-block-size: 2.75rem;
@@ -69,17 +69,25 @@
 
   .app-shell__main {
     display: grid;
-    align-items: center;
+    outline: none;
+  }
+
+  .app-shell__footer {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
   }
 
   .empty-state {
     position: relative;
+    display: grid;
+    align-self: center;
+    align-items: center;
     max-inline-size: var(--measure-copy);
   }
 
   .empty-state::before {
     position: absolute;
-    inset-block: 0;
+    inset-block: 18%;
     inset-inline-start: calc(0rem - var(--space-5));
     inline-size: 0.25rem;
     border-radius: var(--radius-small);
@@ -91,11 +99,13 @@
     max-inline-size: var(--measure-copy);
   }
 
-  .empty-state__eyebrow {
+  .empty-state__eyebrow,
+  .overview__eyebrow,
+  .entry-view__eyebrow {
     margin-block-end: var(--space-3);
     color: var(--color-accent-strong);
     font-size: var(--font-size-small);
-    font-weight: 700;
+    font-weight: 750;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
@@ -115,13 +125,257 @@
     font-size: var(--font-size-1);
   }
 
-  .app-shell__footer {
+  .empty-state__action {
+    margin-block-start: var(--space-6);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 3rem;
+    padding-block: var(--space-3);
+    padding-inline: var(--space-5);
+    border: 1px solid transparent;
+    border-radius: 999rem;
+    font-weight: 720;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-duration-fast) var(--motion-easing-standard),
+      border-color var(--motion-duration-fast) var(--motion-easing-standard),
+      transform var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+
+  .button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
+  .button:hover:not(:disabled) {
+    transform: translateY(-0.0625rem);
+  }
+
+  .button--primary {
+    background-color: var(--color-accent-strong);
+    color: var(--color-surface);
+  }
+
+  .button--primary:hover:not(:disabled) {
+    background-color: var(--color-accent);
+  }
+
+  .button--secondary {
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .button--secondary:hover:not(:disabled) {
+    border-color: var(--color-accent);
+  }
+
+  .button--quiet {
+    background-color: transparent;
+    color: var(--color-accent-strong);
+  }
+
+  .overview {
+    max-inline-size: 58rem;
+    margin-inline: auto;
+  }
+
+  .overview__header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+
+  .overview__title,
+  .entry-view__title,
+  .application-error__title {
+    font-size: var(--font-size-3);
+    font-weight: 720;
+    letter-spacing: -0.035em;
+    line-height: var(--line-height-tight);
+  }
+
+  .total-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background-color: var(--color-surface);
+    box-shadow: 0 1rem 3rem var(--color-shadow);
+  }
+
+  .total-card::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 0.4rem;
+    background-color: var(--color-accent);
+    content: "";
+  }
+
+  .total-card__label,
+  .subscription-list__title {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .total-card__amount {
+    margin-block-start: var(--space-2);
+    font-size: var(--font-size-4);
+    font-weight: 760;
+    letter-spacing: -0.05em;
+    line-height: var(--line-height-tight);
+  }
+
+  .total-card__note {
+    margin-block-start: var(--space-2);
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
   }
+
+  .subscription-list__items {
+    display: grid;
+    margin-block-start: var(--space-4);
+    list-style: none;
+  }
+
+  .subscription-list__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    min-inline-size: 0;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .subscription-list__item:last-child {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .subscription-list__identity {
+    min-inline-size: 0;
+  }
+
+  .subscription-list__name {
+    overflow-wrap: anywhere;
+    font-size: var(--font-size-1);
+    font-weight: 680;
+    line-height: 1.25;
+  }
+
+  .subscription-list__cadence {
+    margin-block-start: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+
+  .subscription-list__amount {
+    flex: 0 0 auto;
+    font-size: var(--font-size-1);
+    font-weight: 700;
+  }
+
+  .subscription-list__amount-suffix {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  .entry-view {
+    max-inline-size: 43rem;
+    margin-inline: auto;
+  }
+
+  .entry-view__description,
+  .application-error__description {
+    margin-block-start: var(--space-3);
+    color: var(--color-text-muted);
+  }
+
+  .subscription-form {
+    display: grid;
+    gap: var(--space-5);
+    margin-block-start: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background-color: var(--color-surface);
+    box-shadow: 0 1rem 3rem var(--color-shadow);
+  }
+
+  .subscription-form__required,
+  .field__hint,
+  .field__qualifier,
+  .subscription-form__status {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .field[hidden] {
+    display: none;
+  }
+
+  .field__label {
+    font-size: var(--font-size-small);
+    font-weight: 700;
+  }
+
+  .field__qualifier {
+    font-weight: 500;
+  }
+
+  .field__control {
+    inline-size: 100%;
+    min-block-size: 3rem;
+    padding-block: var(--space-3);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: var(--color-canvas);
+    color: var(--color-text);
+  }
+
+  .field__control:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  .field__control:user-invalid {
+    border-color: var(--color-danger);
+  }
+
+  .subscription-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .subscription-form__status {
+    min-block-size: 1.4em;
+  }
+
+  .subscription-form__status--error {
+    color: var(--color-danger);
+  }
+
+  .application-error {
+    max-inline-size: var(--measure-copy);
+    margin-inline: auto;
+    border-inline-start: 0.25rem solid var(--color-danger);
+  }
 }
 
-/* Shared First: only viewport-specific values live in these self-contained ranges. */
 @media (width < 45rem) {
   .app-shell__header,
   .app-shell__main,
@@ -143,6 +397,32 @@
 
   .app-shell__footer {
     padding-block: var(--space-5);
+  }
+
+  .overview__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .total-card,
+  .subscription-form {
+    padding: var(--space-5);
+  }
+
+  .total-card,
+  .subscription-list {
+    margin-block-start: var(--space-6);
+  }
+
+  .subscription-list__item {
+    align-items: start;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+  }
+
+  .application-error {
+    padding-inline-start: var(--space-5);
   }
 }
 
@@ -168,6 +448,24 @@
   .app-shell__footer {
     padding-block: var(--space-6);
   }
+
+  .total-card,
+  .subscription-form {
+    padding: var(--space-6);
+  }
+
+  .total-card,
+  .subscription-list {
+    margin-block-start: var(--space-7);
+  }
+
+  .subscription-list__item {
+    padding-block: var(--space-5);
+  }
+
+  .application-error {
+    padding-inline-start: var(--space-6);
+  }
 }
 
 @media (width >= 80rem) {
@@ -191,6 +489,24 @@
 
   .app-shell__footer {
     padding-block: var(--space-6);
+  }
+
+  .total-card,
+  .subscription-form {
+    padding: var(--space-6);
+  }
+
+  .total-card,
+  .subscription-list {
+    margin-block-start: var(--space-7);
+  }
+
+  .subscription-list__item {
+    padding-block: var(--space-5);
+  }
+
+  .application-error {
+    padding-inline-start: var(--space-6);
   }
 }
 
