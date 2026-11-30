@@ -1,5 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/axe-test.js";
 
 test.describe("application shell", () => {
   test("loads its primary content without browser errors", async ({ page }) => {
@@ -43,13 +42,14 @@ test.describe("application shell", () => {
     await expect(page.getByRole("main")).toBeFocused();
   });
 
-  test("has no automatically detectable WCAG 2.2 AA violations", async ({ page }) => {
+  test("@a11y application shell has no automatically detectable WCAG 2.2 AA violations", async ({
+    page,
+    analyzeAccessibility,
+  }) => {
     await page.goto("/");
     await expect(page.getByRole("main")).toBeVisible();
 
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
+    const results = await analyzeAccessibility();
 
     expect(results.violations).toEqual([]);
   });
