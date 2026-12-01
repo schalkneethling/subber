@@ -445,7 +445,7 @@ function showApplicationError(): void {
     element(
       "p",
       "application-error__description",
-      "Close other Subber tabs and reload. No existing records have been changed.",
+      "Close other Subber tabs and reload. Anything Subber already saved stays on this device.",
     ),
   );
   replaceView(section, false);
