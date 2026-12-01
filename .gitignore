@@ -12,6 +12,9 @@ reports/axe-aggregate-report.html
 .calavera/cache/
 .calavera/packages/
 
+# Claude Code worktrees
+.claude/worktrees/
+
 # Playwright browser binaries (when installed in-project)
 .playwright/
 
