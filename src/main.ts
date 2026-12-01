@@ -199,6 +199,7 @@ function showAddForm(existingSubscriptions: readonly Subscription[]): void {
   form.append(field("Service", serviceSelect));
 
   const customName = inputControl("service-name", "text");
+  customName.disabled = true;
   customName.maxLength = 200;
   customName.autocomplete = "organization";
   const customNameField = field("Service name", customName);
@@ -233,6 +234,7 @@ function showAddForm(existingSubscriptions: readonly Subscription[]): void {
   form.append(field("Billing cadence", cadence));
 
   const customInterval = inputControl("custom-interval", "number");
+  customInterval.disabled = true;
   customInterval.min = "1";
   customInterval.max = "36500";
   customInterval.step = "1";
@@ -261,17 +263,22 @@ function showAddForm(existingSubscriptions: readonly Subscription[]): void {
 
   serviceSelect.addEventListener("change", () => {
     const custom = serviceSelect.value === "custom";
+    // A hidden field is disabled so its constraints, and any earlier error, do not block the save.
     customNameField.hidden = !custom;
+    customName.disabled = !custom;
     customName.required = custom;
+    customName.setCustomValidity("");
     if (custom) customName.focus();
   });
   cadence.addEventListener("change", () => {
     const isCustom = cadence.value === "custom";
     customIntervalField.hidden = !isCustom;
+    customInterval.disabled = !isCustom;
     customInterval.required = isCustom;
     if (isCustom) customInterval.focus();
   });
   amount.addEventListener("input", () => amount.setCustomValidity(""));
+  customName.addEventListener("input", () => customName.setCustomValidity(""));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     void saveSubscription({

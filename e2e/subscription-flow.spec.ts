@@ -133,6 +133,39 @@ test.describe("first subscription", () => {
     },
   );
 
+  test("ignores an abandoned custom interval after switching back to a fixed cadence", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Add your first subscription" }).click();
+    const form = page.getByRole("form", { name: "Add subscription" });
+    await form.getByLabel("Service", { exact: true }).selectOption({ label: "Netflix" });
+    await form.getByLabel("Amount").fill("100");
+    await form.getByLabel("Billing cadence").selectOption("custom");
+    await form.getByLabel("Days between payments").fill("0");
+    await form.getByLabel("Billing cadence").selectOption("monthly");
+    await form.getByRole("button", { name: "Save subscription" }).click();
+
+    await expect(page.getByRole("heading", { name: "Your subscriptions" })).toBeVisible();
+  });
+
+  test("accepts a corrected service name after rejecting a blank one", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Add your first subscription" }).click();
+    const form = page.getByRole("form", { name: "Add subscription" });
+    await form.getByLabel("Service", { exact: true }).selectOption("custom");
+    await form.getByLabel("Service name").fill("   ");
+    await form.getByLabel("Amount").fill("100");
+    await form.getByRole("button", { name: "Save subscription" }).click();
+    await expect(form.getByLabel("Service name")).toHaveJSProperty("validity.customError", true);
+
+    await form.getByLabel("Service name").fill("Local gym");
+    await form.getByRole("button", { name: "Save subscription" }).click();
+
+    await expect(page.getByRole("heading", { name: "Your subscriptions" })).toBeVisible();
+    await expect(page.getByRole("listitem")).toContainText("Local gym");
+  });
+
   test("keeps the add flow usable at a phone-sized viewport", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
