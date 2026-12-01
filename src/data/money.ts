@@ -45,9 +45,9 @@ export function formatMoney(amountMinor: number, currency: string, locale?: stri
     maximumFractionDigits: minorDigits,
   });
 
-  return formatter
-    .formatToParts(major)
-    .map((part) => (part.type === "fraction" ? { ...part, value: fraction } : part))
-    .map(({ value }) => value)
-    .join("");
+  // Intl.NumberFormat formats a decimal string exactly, so no precision is lost to floating point,
+  // and the locale's numbering system applies to every digit. The string is built from a bigint
+  // and a digit string, so it is always a valid decimal.
+  const exactDecimal = (minorDigits === 0 ? `${major}` : `${major}.${fraction}`) as `${number}`;
+  return formatter.format(exactDecimal);
 }

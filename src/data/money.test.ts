@@ -22,5 +22,19 @@ describe("money input", () => {
     expect(currencyMinorDigits("JPY")).toBe(0);
     expect(currencyMinorDigits("KWD")).toBe(3);
     expect(formatMoney(14_999, "ZAR", "en-ZA")).toContain("149,99");
+    expect(formatMoney(1_500, "JPY", "en-US")).toBe("¥1,500");
+    // Intl separates the currency code with a non-breaking space.
+    expect(formatMoney(1_234, "KWD", "en-US")).toBe("KWD\u00a01.234");
+  });
+
+  it("formats every digit in the locale's numbering system", () => {
+    const formatted = formatMoney(14_999, "ZAR", "ar-EG-u-nu-arab");
+
+    expect(formatted).toContain("١٤٩٫٩٩");
+    expect(formatted).not.toMatch(/[0-9]/);
+  });
+
+  it("formats the largest safe amount without losing precision", () => {
+    expect(formatMoney(Number.MAX_SAFE_INTEGER, "USD", "en-US")).toBe("$90,071,992,547,409.91");
   });
 });
