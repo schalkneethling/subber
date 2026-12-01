@@ -93,6 +93,34 @@ test.describe("first subscription", () => {
     await expect(currency.getByRole("option")).toHaveCount(1);
   });
 
+  test("rejects a second currency saved from another tab and explains why", async ({
+    context,
+    page,
+  }) => {
+    const otherTab = await context.newPage();
+    for (const tab of [page, otherTab]) {
+      await tab.goto("/");
+      await tab.getByRole("button", { name: "Add your first subscription" }).click();
+    }
+
+    const otherForm = otherTab.getByRole("form", { name: "Add subscription" });
+    await otherForm.getByLabel("Service", { exact: true }).selectOption({ label: "Spotify" });
+    await otherForm.getByLabel("Amount").fill("10");
+    await otherForm.getByLabel("Currency").selectOption("USD");
+    await otherForm.getByRole("button", { name: "Save subscription" }).click();
+    await expect(otherTab.getByRole("heading", { name: "Your subscriptions" })).toBeVisible();
+
+    const form = page.getByRole("form", { name: "Add subscription" });
+    await form.getByLabel("Service", { exact: true }).selectOption({ label: "Netflix" });
+    await form.getByLabel("Amount").fill("199.99");
+    await form.getByRole("button", { name: "Save subscription" }).click();
+
+    await expect(form.getByText(/already tracks subscriptions in USD/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Monthly total").locator("..")).toContainText("$10.00");
+    await expect(page.getByRole("listitem")).toHaveCount(1);
+  });
+
   test(
     "matches the reviewed single-subscription overview",
     { tag: "@visual" },

@@ -8,6 +8,11 @@ export interface AddedEventIdentity {
   occurredAt: string;
 }
 
+/**
+ * Saves a subscription with its added event. Phase 1 adds monthly costs into one total without
+ * conversion, so the save rejects with a CurrencyMismatchError when active subscriptions already
+ * use another currency.
+ */
 export async function recordAddedSubscription(
   repository: SubscriptionRepository,
   subscription: Subscription,
@@ -29,7 +34,12 @@ export async function recordAddedSubscription(
     ),
   };
 
-  await repository.commit({ subscriptions: [subscription], events: [event], settings });
+  await repository.commit({
+    subscriptions: [subscription],
+    events: [event],
+    settings,
+    requireActiveCurrency: subscription.currency,
+  });
 }
 
 export async function rollForwardActiveBillingDates(

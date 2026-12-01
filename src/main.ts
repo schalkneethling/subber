@@ -1,5 +1,6 @@
 import {
   CURRENT_SCHEMA_VERSION,
+  CurrencyMismatchError,
   IndexedDbSubscriptionRepository,
   bigintToSafeInteger,
   billingAnchorFor,
@@ -371,6 +372,10 @@ async function saveSubscription(controls: FormControls): Promise<void> {
   } catch (error) {
     console.error(error);
     controls.status.classList.add("subscription-form__status--error");
+    if (error instanceof CurrencyMismatchError) {
+      controls.status.textContent = `Subber already tracks subscriptions in ${error.activeCurrency}, added in another tab or window. The monthly total can only add up one currency, so this subscription was not saved. Reload the page to add it in ${error.activeCurrency}.`;
+      return;
+    }
     controls.status.textContent =
       "Subber could not save that subscription. Your existing data is unchanged.";
     controls.saveButton.disabled = false;

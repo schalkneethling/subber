@@ -3,10 +3,11 @@ import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from "
 import { billingAnchorFor } from "./billing-date.js";
 import { CURRENT_SCHEMA_VERSION, migrationsBetween } from "./migrations.js";
 import type { EventRateEnrichment, Settings, Subscription, SubscriptionEvent } from "./models.js";
-import type {
-  RepositoryCommit,
-  SubscriptionCollection,
-  SubscriptionRepository,
+import {
+  CurrencyMismatchError,
+  type RepositoryCommit,
+  type SubscriptionCollection,
+  type SubscriptionRepository,
 } from "./repository.js";
 
 const SETTINGS_KEY = "settings";
@@ -203,6 +204,19 @@ export class IndexedDbSubscriptionRepository implements SubscriptionRepository {
     );
 
     try {
+      if (unitOfWork.requireActiveCurrency !== undefined) {
+        const written = unitOfWork.subscriptions ?? [];
+        const writtenIds = new Set(written.map(({ id }) => id));
+        const stored = await transaction.objectStore("subscriptions").getAll();
+        const conflicting = [...stored.filter(({ id }) => !writtenIds.has(id)), ...written].find(
+          (subscription) =>
+            subscription.archivedAt === null &&
+            subscription.currency !== unitOfWork.requireActiveCurrency,
+        );
+        if (conflicting) {
+          throw new CurrencyMismatchError(conflicting.currency, unitOfWork.requireActiveCurrency);
+        }
+      }
       for (const subscription of unitOfWork.subscriptions ?? []) {
         await transaction.objectStore("subscriptions").put(subscription);
       }
@@ -374,6 +388,9 @@ function validateCommit(unitOfWork: RepositoryCommit): void {
     validateEventRateEnrichment(enrichment);
   }
   if (unitOfWork.settings) validateSettings(unitOfWork.settings);
+  if (unitOfWork.requireActiveCurrency !== undefined) {
+    assertCurrency(unitOfWork.requireActiveCurrency);
+  }
 }
 
 function validateSubscription(subscription: Subscription): void {

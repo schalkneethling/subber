@@ -9,7 +9,7 @@ import type {
   Subscription,
   SubscriptionEvent,
 } from "./models.js";
-import type { SubscriptionRepository } from "./repository.js";
+import { CurrencyMismatchError, type SubscriptionRepository } from "./repository.js";
 
 export function runRepositoryContract(
   name: string,
@@ -281,6 +281,44 @@ export function runRepositoryContract(
           ],
         }),
       ).rejects.toThrow(/month-based cadence/);
+    });
+
+    it("rejects a commit, writing nothing, when active subscriptions would mix currencies", async () => {
+      const stored = subscription({ currency: "USD" });
+      await repository.commit({ subscriptions: [stored] });
+      const second = subscription({ id: "01922222-2222-7222-8222-222222222222", currency: "ZAR" });
+
+      const commit = repository.commit({
+        subscriptions: [second],
+        settings: settings(),
+        requireActiveCurrency: "ZAR",
+      });
+
+      await expect(commit).rejects.toBeInstanceOf(CurrencyMismatchError);
+      await expect(commit).rejects.toMatchObject({
+        activeCurrency: "USD",
+        requiredCurrency: "ZAR",
+      });
+      expect(await repository.getSubscription(second.id)).toBeNull();
+      expect(await repository.getSettings()).toBeNull();
+    });
+
+    it("ignores archived subscriptions and the records being replaced when checking currency", async () => {
+      const archived = subscription({
+        id: "01911111-1111-7111-8111-111111111111",
+        currency: "USD",
+        archivedAt: "2026-02-01T00:00:00.000Z",
+      });
+      const active = subscription({ id: "01922222-2222-7222-8222-222222222222", currency: "USD" });
+      await repository.commit({ subscriptions: [archived, active] });
+
+      await expect(
+        repository.commit({
+          subscriptions: [{ ...active, currency: "ZAR" }],
+          requireActiveCurrency: "ZAR",
+        }),
+      ).resolves.toBeUndefined();
+      expect((await repository.getSubscription(active.id))?.currency).toBe("ZAR");
     });
 
     it("permanently erases related event history in the same operation", async () => {

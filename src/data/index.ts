@@ -39,6 +39,7 @@ export {
 } from "./cadence.js";
 export { bigintToSafeInteger, divideRoundHalfEven } from "./integer-math.js";
 export { currencyMinorDigits, formatMoney, parseMoneyToMinorUnits } from "./money.js";
+export { CurrencyMismatchError } from "./repository.js";
 export type {
   RepositoryCommit,
   SubscriptionCollection,

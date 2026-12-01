@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { IndexedDbSubscriptionRepository } from "./indexed-db-repository.js";
 import type { Subscription } from "./models.js";
-import type { SubscriptionRepository } from "./repository.js";
+import { CurrencyMismatchError, type SubscriptionRepository } from "./repository.js";
 import {
   recordAddedSubscription,
   rollForwardActiveBillingDates,
@@ -59,6 +59,21 @@ describe("subscription workflows", () => {
     ]);
     expect(await repository.listEventRateEnrichments()).toEqual([]);
     await expect(repository.getSettings()).resolves.toMatchObject({ displayCurrency: "ZAR" });
+  });
+
+  it("rejects an added subscription in a second currency and records no event", async () => {
+    await repository.commit({ subscriptions: [subscription({ currency: "USD" })] });
+    const record = subscription({ id: "01922222-2222-7222-8222-222222222222", currency: "ZAR" });
+
+    await expect(
+      recordAddedSubscription(repository, record, {
+        eventId: "01933333-3333-7333-8333-333333333333",
+        occurredAt: "2026-08-03T10:00:00.000Z",
+      }),
+    ).rejects.toBeInstanceOf(CurrencyMismatchError);
+
+    expect(await repository.getSubscription(record.id)).toBeNull();
+    expect(await repository.listEvents()).toEqual([]);
   });
 
   it("rolls active dates in one commit without writing user events", async () => {
