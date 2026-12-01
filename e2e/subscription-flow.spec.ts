@@ -225,4 +225,6 @@ async function fillAndSave(
   await form.getByLabel("Amount").fill(amount);
   await form.getByLabel("Billing cadence").selectOption(cadence);
   await form.getByRole("button", { name: "Save subscription" }).click();
+  // Saving is asynchronous, so wait until the overview replaces the form before returning.
+  await expect(page.getByRole("heading", { name: "Your subscriptions" })).toBeVisible();
 }
