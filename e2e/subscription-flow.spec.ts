@@ -93,13 +93,17 @@ test.describe("first subscription", () => {
     await expect(currency.getByRole("option")).toHaveCount(1);
   });
 
-  test("matches the reviewed single-subscription overview", async ({ page }) => {
-    await page.goto("/");
-    await addSubscription(page, "Netflix", "199.99", "monthly");
-    await page.evaluate(() => document.fonts.ready);
+  test(
+    "matches the reviewed single-subscription overview",
+    { tag: "@visual" },
+    async ({ page }) => {
+      await page.goto("/");
+      await addSubscription(page, "Netflix", "199.99", "monthly");
+      await page.evaluate(() => document.fonts.ready);
 
-    await expect(page.getByRole("main")).toHaveScreenshot("single-subscription-overview.png");
-  });
+      await expect(page.getByRole("main")).toHaveScreenshot("single-subscription-overview.png");
+    },
+  );
 
   test("keeps the add flow usable at a phone-sized viewport", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

@@ -27,6 +27,7 @@
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:container": "./scripts/playwright-container.sh",
     "test:e2e:debug": "playwright test --debug",
     "test:a11y": "playwright test --grep @a11y",
     "report:a11y": "axe-aggregate-viewer ./full-report.json"

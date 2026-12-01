@@ -54,7 +54,7 @@ test.describe("application shell", () => {
     expect(results.violations).toEqual([]);
   });
 
-  test("matches the reviewed application-shell baseline", async ({ page }) => {
+  test("matches the reviewed application-shell baseline", { tag: "@visual" }, async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
 
