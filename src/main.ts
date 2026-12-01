@@ -70,7 +70,6 @@ window.addEventListener("pageshow", (event) => {
 });
 
 try {
-  settings = (await repository.getSettings()) ?? settings;
   await rollForwardActiveBillingDates(repository, localDateAt(new Date()));
   await showOverview(false);
   appShell.dataset.state = "ready";
@@ -80,7 +79,11 @@ try {
 }
 
 async function showOverview(moveFocus = true): Promise<void> {
-  const subscriptions = await (await connectedRepository()).listSubscriptions("active");
+  const activeRepository = await connectedRepository();
+  // Another tab can change the settings, for example by saving the first subscription in another
+  // currency, so read them each time instead of trusting the copy loaded at startup.
+  settings = (await activeRepository.getSettings()) ?? settings;
+  const subscriptions = await activeRepository.listSubscriptions("active");
   if (subscriptions.length === 0) {
     showEmptyState(moveFocus);
     return;
@@ -386,7 +389,7 @@ async function saveSubscription(controls: FormControls): Promise<void> {
     console.error(error);
     controls.status.classList.add("subscription-form__status--error");
     if (error instanceof CurrencyMismatchError) {
-      controls.status.textContent = `Subber already tracks subscriptions in ${error.activeCurrency}, added in another tab or window. The monthly total can only add up one currency, so this subscription was not saved. Reload the page to add it in ${error.activeCurrency}.`;
+      controls.status.textContent = `Subber already tracks subscriptions in ${error.activeCurrency}, added in another tab or window. The monthly total can only add up one currency, so this subscription was not saved. Choose Cancel to see your subscriptions, then add it in ${error.activeCurrency}.`;
       return;
     }
     controls.status.textContent =

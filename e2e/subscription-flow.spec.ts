@@ -116,9 +116,12 @@ test.describe("first subscription", () => {
     await form.getByRole("button", { name: "Save subscription" }).click();
 
     await expect(form.getByText(/already tracks subscriptions in USD/)).toBeVisible();
-    await page.reload();
+    await form.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByText("Monthly total").locator("..")).toContainText("$10.00");
     await expect(page.getByRole("listitem")).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Add subscription" }).click();
+    await expect(form.getByLabel("Currency")).toHaveValue("USD");
   });
 
   test(
