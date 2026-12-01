@@ -176,6 +176,21 @@ describe("IndexedDB migrations", () => {
     expect(secondClose).toHaveBeenCalledOnce();
   });
 
+  it("reopens a closed repository and refuses to reopen an open one", async () => {
+    const repository = await IndexedDbSubscriptionRepository.open({
+      databaseName: "subber-reopen-closed",
+    });
+    await expect(repository.reopen()).rejects.toThrow(/released or closed/);
+
+    repository.close();
+    await expect(repository.getSettings()).rejects.toThrow(/closed/);
+
+    const reopened = await repository.reopen();
+    expect(reopened.connectionState).toBe("open");
+    await expect(reopened.getSettings()).resolves.toBeNull();
+    reopened.close();
+  });
+
   it("reports an abnormal termination with null version metadata", async () => {
     let terminatedCallback: (() => void) | undefined;
     const close = vi.fn<() => void>();

@@ -275,9 +275,13 @@ export class IndexedDbSubscriptionRepository implements SubscriptionRepository {
     this.#releaseError = null;
   }
 
+  /**
+   * Opens a new connection with the same options. A closed repository can be reopened too, because
+   * a page restored from the back/forward cache needs the connection it closed on `pagehide`.
+   */
   async reopen(): Promise<IndexedDbSubscriptionRepository> {
-    if (this.#connectionState !== "released") {
-      throw new Error("Only a released IndexedDB repository can be reopened");
+    if (this.#connectionState === "open") {
+      throw new Error("Only a released or closed IndexedDB repository can be reopened");
     }
     return IndexedDbSubscriptionRepository.open(this.#options);
   }

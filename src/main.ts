@@ -52,7 +52,8 @@ if (!appShellElement || !appViewElement) {
 const appShell = appShellElement;
 const appView = appViewElement;
 
-const repository = await openRepository();
+let repository = await openRepository();
+let reconnection: Promise<void> = Promise.resolve();
 let settings: Settings = {
   displayCurrency: "ZAR",
   hapticsEnabled: true,
@@ -61,7 +62,12 @@ let settings: Settings = {
   schemaVersion: CURRENT_SCHEMA_VERSION,
 };
 
-window.addEventListener("pagehide", () => repository.close(), { once: true });
+// Closing the connection on pagehide keeps the page eligible for the back/forward cache. A restored
+// page does not run this module again, so pageshow opens a new connection.
+window.addEventListener("pagehide", () => repository.close());
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && repository.connectionState !== "open") reconnection = reconnect();
+});
 
 try {
   settings = (await repository.getSettings()) ?? settings;
@@ -74,7 +80,7 @@ try {
 }
 
 async function showOverview(moveFocus = true): Promise<void> {
-  const subscriptions = await repository.listSubscriptions("active");
+  const subscriptions = await (await connectedRepository()).listSubscriptions("active");
   if (subscriptions.length === 0) {
     showEmptyState(moveFocus);
     return;
@@ -364,7 +370,7 @@ async function saveSubscription(controls: FormControls): Promise<void> {
 
   try {
     await recordAddedSubscription(
-      repository,
+      await connectedRepository(),
       subscription,
       { eventId: uuidV7(now.getTime()), occurredAt: timestamp },
       nextSettings,
@@ -437,6 +443,20 @@ function showApplicationError(): void {
   );
   replaceView(section, false);
   appShell.dataset.state = "error";
+}
+
+async function reconnect(): Promise<void> {
+  try {
+    repository = await repository.reopen();
+  } catch (error) {
+    console.error(error);
+    showApplicationError();
+  }
+}
+
+async function connectedRepository(): Promise<IndexedDbSubscriptionRepository> {
+  await reconnection;
+  return repository;
 }
 
 async function openRepository(): Promise<IndexedDbSubscriptionRepository> {
