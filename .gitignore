@@ -5,10 +5,15 @@ dist/
 coverage/
 playwright-report/
 test-results/
+full-report.json
+reports/axe-aggregate-report.html
 
 # Calavera's downloaded package cache (state and lock files remain versioned)
 .calavera/cache/
 .calavera/packages/
+
+# Claude Code worktrees
+.claude/worktrees/
 
 # Playwright browser binaries (when installed in-project)
 .playwright/

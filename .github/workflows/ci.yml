@@ -18,6 +18,13 @@ jobs:
     name: Quality, build, and browser tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Keep this tag equal to the installed @playwright/test version; scripts/playwright-image.test.ts
+    # fails when they differ. scripts/playwright-container.sh runs the same image locally.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --user 1001
+    env:
+      PLAYWRIGHT_CONTAINER: "1"
 
     steps:
       - name: Check out repository
@@ -49,11 +56,17 @@ jobs:
       - name: Build production application
         run: pnpm build
 
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
-
       - name: Run browser tests
         run: pnpm test:e2e
+
+      - name: Upload aggregate accessibility report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: axe-aggregate-report
+          path: full-report.json
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload browser-test diagnostics
         if: failure()

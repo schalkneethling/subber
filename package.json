@@ -27,7 +27,10 @@
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:debug": "playwright test --debug"
+    "test:e2e:container": "./scripts/playwright-container.sh",
+    "test:e2e:debug": "playwright test --debug",
+    "test:a11y": "playwright test --grep @a11y",
+    "report:a11y": "axe-aggregate-viewer ./full-report.json"
   },
   "dependencies": {
     "idb": "^8.0.3"
@@ -35,6 +38,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
     "@playwright/test": "^1.58.2",
+    "@schalkneethling/axe-aggregate-reporter": "^0.6.2",
     "@types/node": "^26.1.2",
     "fake-indexeddb": "^6.2.5",
     "html-validate": "^11.6.0",
@@ -50,7 +54,7 @@
     "vitest": "^4.0.18"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=24.8.0"
   },
   "packageManager": "pnpm@11.10.0"
 }

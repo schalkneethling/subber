@@ -1,11 +1,13 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from "idb";
 
+import { billingAnchorFor } from "./billing-date.js";
 import { CURRENT_SCHEMA_VERSION, migrationsBetween } from "./migrations.js";
 import type { EventRateEnrichment, Settings, Subscription, SubscriptionEvent } from "./models.js";
-import type {
-  RepositoryCommit,
-  SubscriptionCollection,
-  SubscriptionRepository,
+import {
+  CurrencyMismatchError,
+  type RepositoryCommit,
+  type SubscriptionCollection,
+  type SubscriptionRepository,
 } from "./repository.js";
 
 const SETTINGS_KEY = "settings";
@@ -202,6 +204,19 @@ export class IndexedDbSubscriptionRepository implements SubscriptionRepository {
     );
 
     try {
+      if (unitOfWork.requireActiveCurrency !== undefined) {
+        const written = unitOfWork.subscriptions ?? [];
+        const writtenIds = new Set(written.map(({ id }) => id));
+        const stored = await transaction.objectStore("subscriptions").getAll();
+        const conflicting = [...stored.filter(({ id }) => !writtenIds.has(id)), ...written].find(
+          (subscription) =>
+            subscription.archivedAt === null &&
+            subscription.currency !== unitOfWork.requireActiveCurrency,
+        );
+        if (conflicting) {
+          throw new CurrencyMismatchError(conflicting.currency, unitOfWork.requireActiveCurrency);
+        }
+      }
       for (const subscription of unitOfWork.subscriptions ?? []) {
         await transaction.objectStore("subscriptions").put(subscription);
       }
@@ -260,9 +275,13 @@ export class IndexedDbSubscriptionRepository implements SubscriptionRepository {
     this.#releaseError = null;
   }
 
+  /**
+   * Opens a new connection with the same options. A closed repository can be reopened too, because
+   * a page restored from the back/forward cache needs the connection it closed on `pagehide`.
+   */
   async reopen(): Promise<IndexedDbSubscriptionRepository> {
-    if (this.#connectionState !== "released") {
-      throw new Error("Only a released IndexedDB repository can be reopened");
+    if (this.#connectionState === "open") {
+      throw new Error("Only a released or closed IndexedDB repository can be reopened");
     }
     return IndexedDbSubscriptionRepository.open(this.#options);
   }
@@ -314,11 +333,46 @@ function applyMigrations(
         database.createObjectStore("settings");
         break;
       }
+      case 2: {
+        migrateBillingAnchors(transaction);
+        break;
+      }
       default:
         transaction.abort();
         throw new Error(`IndexedDB migration ${migration.version} is not implemented`);
     }
   }
+}
+
+function migrateBillingAnchors(transaction: UpgradeTransaction): void {
+  const subscriptions = transaction.objectStore("subscriptions");
+  void subscriptions
+    .openCursor()
+    .then(async function updateNext(cursor): Promise<void> {
+      if (!cursor) return;
+      const subscription = cursor.value;
+      if (
+        subscription.nextBillingDate &&
+        subscription.billingAnchorDay === undefined &&
+        subscription.billingAnchorIsMonthEnd === undefined
+      ) {
+        const anchor = billingAnchorFor(subscription.nextBillingDate, subscription.cadence);
+        if (anchor.billingAnchorDay !== undefined) {
+          await cursor.update({ ...subscription, ...anchor });
+        }
+      }
+      await updateNext(await cursor.continue());
+    })
+    .catch(() => transaction.abort());
+
+  const settings = transaction.objectStore("settings");
+  void settings
+    .get(SETTINGS_KEY)
+    .then(async (value) => {
+      if (value)
+        await settings.put({ ...value, schemaVersion: CURRENT_SCHEMA_VERSION }, SETTINGS_KEY);
+    })
+    .catch(() => transaction.abort());
 }
 
 function compareSubscriptions(collection: SubscriptionCollection) {
@@ -338,6 +392,9 @@ function validateCommit(unitOfWork: RepositoryCommit): void {
     validateEventRateEnrichment(enrichment);
   }
   if (unitOfWork.settings) validateSettings(unitOfWork.settings);
+  if (unitOfWork.requireActiveCurrency !== undefined) {
+    assertCurrency(unitOfWork.requireActiveCurrency);
+  }
 }
 
 function validateSubscription(subscription: Subscription): void {

@@ -9,8 +9,15 @@
 
   body,
   h1,
+  h2,
+  h3,
+  ul,
   p {
     margin: 0;
+  }
+
+  ul {
+    padding: 0;
   }
 }
 
@@ -33,6 +40,16 @@
 
   a {
     color: var(--color-accent-strong);
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+
+  button {
+    color: inherit;
   }
 
   :focus-visible {

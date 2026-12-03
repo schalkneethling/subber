@@ -11,6 +11,26 @@ export interface RepositoryCommit {
   events?: readonly SubscriptionEvent[];
   eventRateEnrichments?: readonly EventRateEnrichment[];
   settings?: Settings;
+  /**
+   * When set, the commit rejects with a CurrencyMismatchError, and writes nothing, unless every
+   * active subscription uses this currency once the commit is applied. The check runs in the same
+   * transaction as the writes, so two tabs cannot each save a different currency.
+   */
+  requireActiveCurrency?: string;
+}
+
+export class CurrencyMismatchError extends Error {
+  /** The currency the stored active subscriptions already use. */
+  readonly activeCurrency: string;
+  /** The currency the rejected commit required. */
+  readonly requiredCurrency: string;
+
+  constructor(activeCurrency: string, requiredCurrency: string) {
+    super(`Active subscriptions use ${activeCurrency}, not ${requiredCurrency}`);
+    this.name = "CurrencyMismatchError";
+    this.activeCurrency = activeCurrency;
+    this.requiredCurrency = requiredCurrency;
+  }
 }
 
 export interface SubscriptionRepository {

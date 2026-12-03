@@ -40,6 +40,29 @@ describe("IndexedDB migrations", () => {
     database.close();
   });
 
+  it("derives stable billing anchors when upgrading older month-based records", async () => {
+    const databaseName = `subber-anchor-migration-${databaseSequence++}`;
+    const legacyDatabase = await openLegacyDatabase(databaseName);
+    legacyDatabase.close();
+
+    const repository = await IndexedDbSubscriptionRepository.open({ databaseName });
+    try {
+      await expect(repository.getSubscription("legacy-monthly")).resolves.toMatchObject({
+        nextBillingDate: "2026-02-28",
+        billingAnchorDay: 28,
+        billingAnchorIsMonthEnd: true,
+      });
+      await expect(repository.getSubscription("legacy-weekly")).resolves.not.toHaveProperty(
+        "billingAnchorDay",
+      );
+      await expect(repository.getSettings()).resolves.toMatchObject({
+        schemaVersion: CURRENT_SCHEMA_VERSION,
+      });
+    } finally {
+      repository.close();
+    }
+  });
+
   it("rejects a blocked open and closes a connection that resolves later", async () => {
     let blockedCallback:
       | ((
@@ -153,6 +176,21 @@ describe("IndexedDB migrations", () => {
     expect(secondClose).toHaveBeenCalledOnce();
   });
 
+  it("reopens a closed repository and refuses to reopen an open one", async () => {
+    const repository = await IndexedDbSubscriptionRepository.open({
+      databaseName: "subber-reopen-closed",
+    });
+    await expect(repository.reopen()).rejects.toThrow(/released or closed/);
+
+    repository.close();
+    await expect(repository.getSettings()).rejects.toThrow(/closed/);
+
+    const reopened = await repository.reopen();
+    expect(reopened.connectionState).toBe("open");
+    await expect(reopened.getSettings()).resolves.toBeNull();
+    reopened.close();
+  });
+
   it("reports an abnormal termination with null version metadata", async () => {
     let terminatedCallback: (() => void) | undefined;
     const close = vi.fn<() => void>();
@@ -222,6 +260,54 @@ describe("IndexedDB trust boundary", () => {
 
 async function openRawDatabase(databaseName: string, version?: number): Promise<IDBDatabase> {
   const request = indexedDB.open(databaseName, version);
+  return new Promise((resolve, reject) => {
+    request.addEventListener("success", () => resolve(request.result));
+    request.addEventListener("error", () => reject(request.error));
+  });
+}
+
+async function openLegacyDatabase(databaseName: string): Promise<IDBDatabase> {
+  const request = indexedDB.open(databaseName, 1);
+  request.addEventListener("upgradeneeded", () => {
+    const database = request.result;
+    const subscriptions = database.createObjectStore("subscriptions", { keyPath: "id" });
+    const events = database.createObjectStore("events", { keyPath: "id" });
+    events.createIndex("by-subscription", "subscriptionId");
+    database.createObjectStore("eventRateEnrichments", { keyPath: "eventId" });
+    const settings = database.createObjectStore("settings");
+    const common = {
+      serviceId: null,
+      name: "Legacy",
+      amountMinor: 1_000,
+      currency: "ZAR",
+      billingChannel: "direct",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      archivedAt: null,
+    };
+    subscriptions.add({
+      ...common,
+      id: "legacy-monthly",
+      cadence: "monthly",
+      nextBillingDate: "2026-02-28",
+    });
+    subscriptions.add({
+      ...common,
+      id: "legacy-weekly",
+      cadence: "weekly",
+      nextBillingDate: "2026-02-28",
+    });
+    settings.add(
+      {
+        displayCurrency: "ZAR",
+        hapticsEnabled: true,
+        biometricLockEnabled: false,
+        remindersEnabled: false,
+        schemaVersion: 1,
+      },
+      "settings",
+    );
+  });
   return new Promise((resolve, reject) => {
     request.addEventListener("success", () => resolve(request.result));
     request.addEventListener("error", () => reject(request.error));

@@ -14,6 +14,6 @@
     "types": ["node", "vite/client"],
     "verbatimModuleSyntax": true
   },
-  "include": ["src/**/*.ts", "e2e/**/*.ts", "*.config.ts"],
+  "include": ["src/**/*.ts", "e2e/**/*.ts", "scripts/**/*.ts", "*.config.ts"],
   "exclude": ["node_modules", "dist", "coverage", "playwright-report", "test-results"]
 }
