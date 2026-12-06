@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 const require = createRequire(import.meta.url);
 const installedPlaywrightVersion: string = require("@playwright/test/package.json").version;

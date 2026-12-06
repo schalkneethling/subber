@@ -1,35 +1,25 @@
 {
   "version": 1,
-  "profile": "modern",
+  "profile": "default",
   "integrations": [
     "editorconfig",
-    "typescript",
-    "knip",
-    "html-validate",
     "varlock",
-    "oxlint",
-    "oxlint-eslint",
-    "oxlint-typescript",
-    "oxlint-unicorn",
-    "oxlint-oxc",
-    "oxlint-import",
-    "oxlint-node",
-    "oxlint-promise",
-    "oxlint-vitest",
-    "oxlint-jsdoc",
-    "oxfmt",
+    "github-repository-controls",
     "stylelint",
     "stylelint-standard",
     "stylelint-baseline"
   ],
   "files": [
     ".editorconfig",
-    "oxlint.json",
     ".stylelintrc.json",
     ".htmlvalidate.json",
     ".htmlvalidateignore",
     "knip.json",
-    "tsconfig.json"
+    "tsconfig.json",
+    ".github/repository-controls.json",
+    ".github/dependabot.yml",
+    "scripts/repository-controls.mjs",
+    "docs/repository-controls.md"
   ],
   "managedFiles": [
     {
@@ -37,12 +27,8 @@
       "hash": "3a15156"
     },
     {
-      "path": "oxlint.json",
-      "hash": "2df17ad"
-    },
-    {
       "path": ".stylelintrc.json",
-      "hash": "2616d4d"
+      "hash": "417c9be"
     },
     {
       "path": ".htmlvalidate.json",
@@ -59,6 +45,22 @@
     {
       "path": "tsconfig.json",
       "hash": "1719dcc"
+    },
+    {
+      "path": ".github/repository-controls.json",
+      "hash": "8cb07fe"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "hash": "73591e2"
+    },
+    {
+      "path": "scripts/repository-controls.mjs",
+      "hash": "14cf582"
+    },
+    {
+      "path": "docs/repository-controls.md",
+      "hash": "9807f6a"
     }
   ],
   "aiArtifacts": [
@@ -67,28 +69,28 @@
       "name": "frontend-engineering",
       "source": "skill-frontend-engineering",
       "path": ".agents/skills/frontend-engineering",
-      "hash": "35fa243"
+      "hash": "c4b98ee"
     },
     {
       "type": "skill",
       "name": "frontend-security",
       "source": "skill-frontend-security",
       "path": ".agents/skills/frontend-security",
-      "hash": "105ec5b"
+      "hash": "d96b494"
     },
     {
       "type": "skill",
       "name": "frontend-testing",
       "source": "skill-frontend-testing",
       "path": ".agents/skills/frontend-testing",
-      "hash": "e8b3329"
+      "hash": "6a9da71"
     },
     {
       "type": "skill",
       "name": "npm-trusted-publishing-github-workflow",
       "source": "skill-npm-trusted-publishing-github-workflow",
       "path": ".agents/skills/npm-trusted-publishing-github-workflow",
-      "hash": "ede9a25"
+      "hash": "641b800"
     },
     {
       "type": "agent",
@@ -96,7 +98,43 @@
       "source": "agent-technical-devils-advocate",
       "target": "claude-code",
       "path": ".agents/agents/claude-code/technical-devils-advocate.md",
-      "hash": "d1c2b8a"
+      "hash": "4737cee"
     }
-  ]
+  ],
+  "aiWiring": [],
+  "gitignoreBlocks": [
+    {
+      "integration": "artifact-cache",
+      "lines": [
+        ".calavera/cache/",
+        ".calavera/artifact-transaction.lock",
+        ".calavera/artifact-transaction.lock.*.tmp",
+        ".calavera/artifact-transaction.lock.*.takeover",
+        ".calavera/apply-plan.json",
+        ".calavera/apply-plan.json.*.tmp"
+      ]
+    }
+  ],
+  "packageScripts": {
+    "lint:styles": {
+      "owner": "calavera",
+      "calaveraValue": "stylelint \"**/*.{css,scss}\" --allow-empty-input"
+    },
+    "lint:styles:fix": {
+      "owner": "calavera",
+      "calaveraValue": "stylelint \"**/*.{css,scss}\" --allow-empty-input --fix"
+    },
+    "env:load": {
+      "owner": "calavera",
+      "calaveraValue": "varlock load"
+    },
+    "repo:controls:check": {
+      "owner": "calavera",
+      "calaveraValue": "node scripts/repository-controls.mjs"
+    },
+    "repo:controls:apply": {
+      "owner": "calavera",
+      "calaveraValue": "node scripts/repository-controls.mjs --apply"
+    }
+  }
 }
