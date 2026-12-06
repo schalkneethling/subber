@@ -38,7 +38,7 @@
     "repo:controls:apply": "node scripts/repository-controls.mjs --apply"
   },
   "dependencies": {
-    "idb": "^8.0.3"
+    "idb": "^8.0.4"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
