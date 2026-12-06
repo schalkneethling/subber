@@ -44,7 +44,7 @@
     "@axe-core/playwright": "^4.11.1",
     "@playwright/test": "^1.58.2",
     "@schalkneethling/axe-aggregate-reporter": "^0.6.2",
-    "@types/node": "^26.1.2",
+    "@types/node": "^26.6.11",
     "fake-indexeddb": "^6.2.5",
     "html-validate": "^11.6.0",
     "knip": "^6.31.0",
