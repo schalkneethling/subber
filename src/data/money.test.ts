@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { currencyMinorDigits, formatMoney, parseMoneyToMinorUnits } from "./money.js";
 

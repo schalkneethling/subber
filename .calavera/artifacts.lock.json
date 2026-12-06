@@ -5,62 +5,62 @@
       "id": "skill-frontend-engineering",
       "type": "skill",
       "package": "@schalkneethling/calavera-skill-frontend-engineering",
-      "version": "0.2.0",
-      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-frontend-engineering/-/calavera-skill-frontend-engineering-0.2.0.tgz",
-      "integrity": "sha512-Nk/mzC6ZZhz9ZinbRwSgPLXgdBnIUwwDge63qE4d+2zDDCcl0sRik8qeFkPg/XLsv5FQrVFMzEm1dxnO9anM6A==",
+      "version": "0.2.2",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-frontend-engineering/-/calavera-skill-frontend-engineering-0.2.2.tgz",
+      "integrity": "sha512-Mk06mmKcEFd95/GNNOyYpoOO90a8Vmn8pdobMt/W8qPPcj8gn50+C1NUan/8WthXGqImR7+LTuyPeN2HxQOSzA==",
       "tag": "latest",
       "manifestVersion": 1,
       "destination": ".agents/skills/frontend-engineering",
-      "payloadHash": "d2ffd3f8be2f6f769720052a27ad2bca86fc557898beb38bb1c38be12b3b0c43"
+      "payloadHash": "151843e8029247b93439bea3de7f3fbe93a7f41e20764098f77e2b700b2b2fca"
     },
     {
       "id": "skill-frontend-security",
       "type": "skill",
       "package": "@schalkneethling/calavera-skill-frontend-security",
-      "version": "0.2.0",
-      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-frontend-security/-/calavera-skill-frontend-security-0.2.0.tgz",
-      "integrity": "sha512-26PfCw+gNpZtj9oRQ4ck02Nl3tQi2vdaDZ3drSV/mqc0cB1x3qB7Z/5tVCeEH9Eu91y6rr4u/9pc5DBK7209Yw==",
+      "version": "0.2.3",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-frontend-security/-/calavera-skill-frontend-security-0.2.3.tgz",
+      "integrity": "sha512-yYjKso8TfQvc9Xvq3KnYyTrBAAZ6Lm9oQPPv0CKzZ46fqExuy6IFxIBhiYVsjfPfh/viUjg8ktKszR+fApB/SQ==",
       "tag": "latest",
       "manifestVersion": 1,
       "destination": ".agents/skills/frontend-security",
-      "payloadHash": "c5b4d98ffd1e5dcf58129f044476aa574bb08f2b641367fc1acd1038f3e46c93"
+      "payloadHash": "df6161dbd22f829f6bb1623c4c66aaf94fdadfa1a09c832a47b89265cce9ae3a"
     },
     {
       "id": "skill-frontend-testing",
       "type": "skill",
       "package": "@schalkneethling/calavera-skill-frontend-testing",
-      "version": "0.2.0",
-      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-frontend-testing/-/calavera-skill-frontend-testing-0.2.0.tgz",
-      "integrity": "sha512-xQeU3z81Sda88BeUkPH94BuhIZpISoeXYVU3PKHYGGHmKN1LdZUmnrrP2oqrCPBU3Z4yiVuroWX7EBEPxm1bkw==",
+      "version": "0.2.2",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-frontend-testing/-/calavera-skill-frontend-testing-0.2.2.tgz",
+      "integrity": "sha512-Rez1B5/MM0leoSBDy4dHiyAmJpSpHzr58usKwI/CZtjP50DBzdcH73Lal3UdUq0NlLXyiMSPsDdBkMoQ821ZmA==",
       "tag": "latest",
       "manifestVersion": 1,
       "destination": ".agents/skills/frontend-testing",
-      "payloadHash": "f4b43bba0f6acffbf4fa00b0ed1483af58507b90e998862a520bb62b12dc5e01"
+      "payloadHash": "4a2ea9c7c746447add68540380b403503247735e6b2511c6139bce86cd050a6a"
     },
     {
       "id": "skill-npm-trusted-publishing-github-workflow",
       "type": "skill",
       "package": "@schalkneethling/calavera-skill-npm-trusted-publishing-github-workflow",
-      "version": "0.2.0",
-      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-npm-trusted-publishing-github-workflow/-/calavera-skill-npm-trusted-publishing-github-workflow-0.2.0.tgz",
-      "integrity": "sha512-t4OTmBqT8VfV6aWlodYqBPtBbfwCVKUZM66eQpnEapW7bgNLovGCmdW0XM+E5c0RZ3WFE7tF2EjfvIGUjIkEJQ==",
+      "version": "0.2.2",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-skill-npm-trusted-publishing-github-workflow/-/calavera-skill-npm-trusted-publishing-github-workflow-0.2.2.tgz",
+      "integrity": "sha512-PLsA4YxDK89jur+ojlv+nYiUCBmnDMULeVa83WkiyCgDFQE5JPfUKSb0co6bos1LsgP9FDweqToBQXwJgC1JXQ==",
       "tag": "latest",
       "manifestVersion": 1,
       "destination": ".agents/skills/npm-trusted-publishing-github-workflow",
-      "payloadHash": "beac5866fcd61e08715578a5d709d6d47c4c311e201b8e5a31b0916851e13fcc"
+      "payloadHash": "28522ac559ad8aa5ada7e0aa07f156675e3e9489d5f91873b2f508e758c1e058"
     },
     {
       "id": "agent-technical-devils-advocate",
       "type": "agent",
       "package": "@schalkneethling/calavera-agent-technical-devils-advocate",
-      "version": "0.2.0",
-      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-agent-technical-devils-advocate/-/calavera-agent-technical-devils-advocate-0.2.0.tgz",
-      "integrity": "sha512-MH3K0d9IXos+ObGuRCxIgkCON+SikHNGacsaUF/emyG6Vqt2H//TwqEvpYXgXItpR/1JmKghnPghKA/xw0xZKw==",
+      "version": "0.2.2",
+      "resolved": "https://registry.npmjs.org/@schalkneethling/calavera-agent-technical-devils-advocate/-/calavera-agent-technical-devils-advocate-0.2.2.tgz",
+      "integrity": "sha512-RVouxttd0RqSd/wS4SuisnFaFKs+sgEBcgM80ekei3z3L/uLx2xjmBv5a2OperRD62udxIdNFCBfzOf6Qy/PsQ==",
       "tag": "latest",
       "manifestVersion": 1,
       "target": "claude-code",
       "destination": ".agents/agents/claude-code/technical-devils-advocate.md",
-      "payloadHash": "d1c2b8ad6b3b90fcff76c924f7bf7936ed6883acefabe143b3195c0079e8ccf9"
+      "payloadHash": "4737ceebed24eb8826c3faaed5d2b08830e2f92f44b04ad348ba999455307329"
     }
   ]
 }

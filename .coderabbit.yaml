@@ -9,3 +9,5 @@ reviews:
     - "!.claude/skills/**"
     - "!.agents/skills/**"
     - "!pnpm-lock.yaml"
+    - "!.agents/agents/claude-code/**"
+    - "!.calavera/packages/**"

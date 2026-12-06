@@ -8,10 +8,6 @@ test-results/
 full-report.json
 reports/axe-aggregate-report.html
 
-# Calavera's downloaded package cache (state and lock files remain versioned)
-.calavera/cache/
-.calavera/packages/
-
 # Claude Code worktrees
 .claude/worktrees/
 
@@ -29,3 +25,12 @@ reports/axe-aggregate-report.html
 .env
 .env.local
 .env.*.local
+.vitest/
+# calavera:artifact-cache:start
+.calavera/cache/
+.calavera/artifact-transaction.lock
+.calavera/artifact-transaction.lock.*.tmp
+.calavera/artifact-transaction.lock.*.takeover
+.calavera/apply-plan.json
+.calavera/apply-plan.json.*.tmp
+# calavera:artifact-cache:end

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { CURRENT_SCHEMA_VERSION } from "./migrations.js";
 import { createPartsPerMillion } from "./models.js";

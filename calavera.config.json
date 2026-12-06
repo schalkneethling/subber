@@ -1,36 +1,20 @@
 {
   "$schema": "https://calavera.schalkneethling.com/calavera.config.schema.json",
   "version": 1,
-  "profile": "modern",
+  "profile": "default",
   "packageManager": "pnpm",
   "integrations": [
     "editorconfig",
-    "typescript",
-    "knip",
-    "html-validate",
     "varlock",
-    "oxlint",
-    "oxlint-eslint",
-    "oxlint-typescript",
-    "oxlint-unicorn",
-    "oxlint-oxc",
-    "oxlint-import",
-    "oxlint-node",
-    "oxlint-promise",
-    "oxlint-vitest",
-    "oxlint-jsdoc",
-    "oxfmt",
     "stylelint",
     "stylelint-standard",
-    "stylelint-baseline"
+    "stylelint-baseline",
+    "github-repository-controls"
   ],
   "scripts": {
     "lint": true,
     "lint:fix": true,
-    "format": true,
-    "format:check": true,
-    "typecheck": true,
-    "quality": true
+    "quality": false
   },
   "ai": [
     {
@@ -54,6 +38,11 @@
     "stylelint-baseline": {
       "available": "widely",
       "severity": "warning"
+    },
+    "github-repository-controls": {
+      "repository": "schalkneethling/subber",
+      "defaultBranch": "main",
+      "requiredChecks": ["Quality, build, and browser tests"]
     }
   }
 }

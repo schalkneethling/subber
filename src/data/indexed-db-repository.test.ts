@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 
 import type { DBSchema, IDBPDatabase, OpenDBCallbacks } from "idb";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { CURRENT_SCHEMA_VERSION } from "./migrations.js";
 import {

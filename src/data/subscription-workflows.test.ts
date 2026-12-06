@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { IndexedDbSubscriptionRepository } from "./indexed-db-repository.js";
 import type { Subscription } from "./models.js";
