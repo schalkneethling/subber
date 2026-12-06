@@ -46,7 +46,7 @@
     "@schalkneethling/axe-aggregate-reporter": "^0.6.2",
     "@types/node": "^26.1.2",
     "fake-indexeddb": "^6.2.5",
-    "html-validate": "^11.6.0",
+    "html-validate": "^11.23.0",
     "knip": "^6.31.0",
     "stylelint": "^17.14.1",
     "stylelint-config-standard": "^40.0.0",
