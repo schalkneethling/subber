@@ -42,7 +42,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
-    "@playwright/test": "^1.58.2",
+    "@playwright/test": "^1.65.1",
     "@schalkneethling/axe-aggregate-reporter": "^0.6.2",
     "@types/node": "^26.1.2",
     "fake-indexeddb": "^6.2.5",
